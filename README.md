@@ -6,7 +6,77 @@ The project combines **electrical power systems, data engineering, time-series f
 
 ---
 
-# Project Overview
+Select a project title to expand its full breakdown.
+
+<details>
+<summary><strong>Electricity Demand Forecasting with Linear Regression, Random Forest, and XGBoost</strong></summary>
+
+### Table of Contents
+
+- [Project Overview](#project-overview)
+- [Architecture](#architecture)
+- [Data Sources](#data-sources)
+- [Electricity Demand Validation](#electricity-demand-validation)
+- [Demand Range Validation](#demand-range-validation)
+- [Temporal Demand Quality Validation](#temporal-demand-quality-validation)
+- [Demand Quality Results](#demand-quality-results)
+- [Lag Quality Propagation](#lag-quality-propagation)
+- [Demand Quality Filtering Results](#demand-quality-filtering-results)
+- [Weather Data](#weather-data)
+- [Weather Processing and Validation](#weather-processing-and-validation)
+- [Weather Range Validation](#weather-range-validation)
+- [Missing Weather Strategy](#missing-weather-strategy)
+- [Dataset Construction](#dataset-construction)
+- [Feature Engineering](#feature-engineering)
+- [Timestamp-Aware Demand Engineering](#timestamp-aware-demand-engineering)
+- [Forecast-Time Feature Availability](#forecast-time-feature-availability)
+- [Final Feature Dataset](#final-feature-dataset)
+- [Chronological Data Splitting](#chronological-data-splitting)
+- [Test-Set Methodology Note](#test-set-methodology-note)
+- [Forecasting Objective](#forecasting-objective)
+- [Important Weather Limitation](#important-weather-limitation)
+- [Machine Learning Models](#machine-learning-models)
+- [Seasonal Naive Baseline](#seasonal-naive-baseline)
+- [Post-QC Validation Results](#post-qc-validation-results)
+  - [Linear Regression](#linear-regression)
+- [Random Forest](#random-forest)
+- [XGBoost](#xgboost)
+- [XGBoost Feature Importance](#xgboost-feature-importance)
+- [Performance by Temperature](#performance-by-temperature)
+- [XGBoost Hyperparameter Tuning](#xgboost-hyperparameter-tuning)
+- [Final Model Training](#final-model-training)
+- [Final 2025 Test Results](#final-2025-test-results)
+- [Final 2025 Worst Prediction](#final-2025-worst-prediction)
+- [Final Model Feature Importance](#final-model-feature-importance)
+- [2025 Error by Hour](#2025-error-by-hour)
+- [2025 Error by Month](#2025-error-by-month)
+- [Final Model Comparison](#final-model-comparison)
+- [Evaluation Metrics](#evaluation-metrics)
+  - [MAE](#mae)
+  - [RMSE](#rmse)
+  - [MAPE](#mape)
+- [Challenges and Findings](#challenges-and-findings)
+- [Repository Structure](#repository-structure)
+- [Running the Project](#running-the-project)
+- [Pipeline Execution](#pipeline-execution)
+  - [1. Extract SPP Demand](#1-extract-spp-demand)
+  - [2. Validate Electricity Demand](#2-validate-electricity-demand)
+  - [3. Process Weather](#3-process-weather)
+  - [4. Analyze Weather Gaps](#4-analyze-weather-gaps)
+  - [5. Build Modeling Dataset](#5-build-modeling-dataset)
+  - [6. Engineer Features and Apply Demand QC](#6-engineer-features-and-apply-demand-qc)
+  - [7. Train Baseline](#7-train-baseline)
+  - [8. Train Linear Regression](#8-train-linear-regression)
+  - [9. Train Random Forest](#9-train-random-forest)
+  - [10. Train XGBoost](#10-train-xgboost)
+  - [11. Tune XGBoost](#11-tune-xgboost)
+  - [12. Run Final 2025 Evaluation](#12-run-final-2025-evaluation)
+- [Technology Stack](#technology-stack)
+- [Current Project Results](#current-project-results)
+- [Future Improvements](#future-improvements)
+- [Key Takeaway](#key-takeaway)
+
+## Project Overview
 
 Electricity demand changes continuously based on factors such as:
 
@@ -38,7 +108,7 @@ This project builds a reproducible pipeline that:
 
 ---
 
-# Architecture
+## Architecture
 
 ```text
                          DATA SOURCES
@@ -99,9 +169,9 @@ This project builds a reproducible pipeline that:
 
 ---
 
-# Data Sources
+## Data Sources
 
-## Electricity Demand
+### Electricity Demand
 
 Historical electricity demand is sourced from the **U.S. Energy Information Administration (EIA)** electric system operating data.
 
@@ -143,7 +213,7 @@ The original project used a continuous hourly EIA demand series and a project-le
 
 ---
 
-# Electricity Demand Validation
+## Electricity Demand Validation
 
 Electricity-demand validation is performed by:
 
@@ -166,7 +236,7 @@ The validation pipeline performs:
 
 ---
 
-# Demand Range Validation
+## Demand Range Validation
 
 A project-level physical plausibility check is used to detect obviously corrupted demand measurements.
 
@@ -195,7 +265,7 @@ The discovery demonstrated that checking only for missing values, duplicate time
 
 ---
 
-# Temporal Demand Quality Validation
+## Temporal Demand Quality Validation
 
 A second and more subtle electricity-data problem was discovered during final model evaluation.
 
@@ -227,7 +297,7 @@ but the temporal behavior was suspicious.
 
 The demand-validation pipeline was therefore expanded to detect consecutive identical demand observations.
 
-### Detection Rule
+#### Detection Rule
 
 Runs of at least:
 
@@ -263,7 +333,7 @@ Instead, they remain in the validated demand dataset with an explicit quality la
 
 ---
 
-# Demand Quality Results
+## Demand Quality Results
 
 Across the complete 2020–2025 demand timeline:
 
@@ -285,7 +355,7 @@ while still containing substantial temporal data-quality problems.
 
 ---
 
-# Lag Quality Propagation
+## Lag Quality Propagation
 
 Demand quality must also be considered when creating historical-demand features.
 
@@ -321,7 +391,7 @@ This causes more modeling rows to be removed than the number of directly flagged
 
 ---
 
-# Demand Quality Filtering Results
+## Demand Quality Filtering Results
 
 After removing rows with insufficient history:
 
@@ -369,7 +439,7 @@ The later years, particularly 2024 and 2025, contained substantially more suspic
 
 ---
 
-# Weather Data
+## Weather Data
 
 Weather observations are sourced from NOAA's **Global Historical Climatology Network Hourly (GHCNh)**.
 
@@ -396,7 +466,7 @@ Measurements from each station remain separate rather than being averaged togeth
 
 ---
 
-# Weather Processing and Validation
+## Weather Processing and Validation
 
 NOAA GHCNh can contain multiple observations during an hour.
 
@@ -418,7 +488,7 @@ NOAA timestamps are treated as UTC.
 
 ---
 
-# Weather Range Validation
+## Weather Range Validation
 
 Model-error analysis also exposed corrupted NOAA observations.
 
@@ -450,7 +520,7 @@ These bounds are practical sanity checks rather than official NOAA QC thresholds
 
 ---
 
-# Missing Weather Strategy
+## Missing Weather Strategy
 
 Only short weather gaps are interpolated.
 
@@ -484,7 +554,7 @@ The six-hour interpolation strategy and station-level missing counts were establ
 
 ---
 
-# Dataset Construction
+## Dataset Construction
 
 The script:
 
@@ -527,7 +597,7 @@ Only approximately 0.29% of the original timeline is removed because of incomple
 
 ---
 
-# Feature Engineering
+## Feature Engineering
 
 Feature engineering is performed by:
 
@@ -537,7 +607,7 @@ src/feature_engineering.py
 
 The pipeline creates:
 
-### Calendar Features
+#### Calendar Features
 
 ```text
 hour
@@ -546,7 +616,7 @@ month
 is_weekend
 ```
 
-### Demand Lag Features
+#### Demand Lag Features
 
 ```text
 demand_lag_1h
@@ -554,7 +624,7 @@ demand_lag_24h
 demand_lag_168h
 ```
 
-### Rolling Demand Features
+#### Rolling Demand Features
 
 ```text
 demand_rolling_24h
@@ -563,7 +633,7 @@ demand_rolling_168h
 
 ---
 
-# Timestamp-Aware Demand Engineering
+## Timestamp-Aware Demand Engineering
 
 Weather filtering removes some timestamps from the modeling dataset.
 
@@ -589,7 +659,7 @@ This guarantees that `demand_lag_24h` really represents demand exactly 24 hours 
 
 ---
 
-# Forecast-Time Feature Availability
+## Forecast-Time Feature Availability
 
 The project creates additional features such as:
 
@@ -618,7 +688,7 @@ This keeps the historical-demand inputs available across the complete 24-hour fo
 
 ---
 
-# Final Feature Dataset
+## Final Feature Dataset
 
 After insufficient-history and demand-quality filtering:
 
@@ -639,7 +709,7 @@ The first usable observation occurs one week into 2020 because the 168-hour lag 
 
 ---
 
-# Chronological Data Splitting
+## Chronological Data Splitting
 
 Electricity demand is a time series, so random train/test splitting is not used.
 
@@ -674,7 +744,7 @@ Chronological splitting ensures that models learn from earlier observations befo
 
 ---
 
-# Test-Set Methodology Note
+## Test-Set Methodology Note
 
 The 2025 period was originally intended to remain completely untouched during model development.
 
@@ -696,7 +766,7 @@ No additional hyperparameter or preprocessing changes are made based on the fina
 
 ---
 
-# Forecasting Objective
+## Forecasting Objective
 
 The primary objective is:
 
@@ -718,7 +788,7 @@ Calendar Information
 
 ---
 
-# Important Weather Limitation
+## Important Weather Limitation
 
 The historical evaluation currently uses **observed target-time weather**.
 
@@ -738,7 +808,7 @@ Replacing observed weather with historical forecast-weather archives is an impor
 
 ---
 
-# Machine Learning Models
+## Machine Learning Models
 
 The project evaluates increasingly capable approaches:
 
@@ -758,7 +828,7 @@ Final XGBoost
 
 ---
 
-# Seasonal Naive Baseline
+## Seasonal Naive Baseline
 
 The primary baseline predicts demand using demand from the same hour one day earlier:
 
@@ -778,11 +848,11 @@ Because demand-quality filtering creates gaps in the final eligible modeling obs
 
 ---
 
-# Post-QC Validation Results
+## Post-QC Validation Results
 
 After implementing the expanded demand-quality pipeline, all supervised models were retrained using the cleaned feature dataset.
 
-## Linear Regression
+### Linear Regression
 
 ```text
 MAE:  1,347.18 MW
@@ -794,7 +864,7 @@ The corrected result was substantially better than the earlier Linear Regression
 
 ---
 
-# Random Forest
+## Random Forest
 
 Post-QC validation performance:
 
@@ -826,7 +896,7 @@ This illustrates the difficulty of forecasting rapid changes when recent daily d
 
 ---
 
-# XGBoost
+## XGBoost
 
 The initial post-QC XGBoost configuration achieved:
 
@@ -840,7 +910,7 @@ This outperformed both Linear Regression and Random Forest on the cleaned 2024 v
 
 ---
 
-# XGBoost Feature Importance
+## XGBoost Feature Importance
 
 Before final retraining, the XGBoost validation model placed most importance on historical demand and regional temperature.
 
@@ -870,7 +940,7 @@ This indicates that recent electricity demand is the strongest source of predict
 
 ---
 
-# Performance by Temperature
+## Performance by Temperature
 
 The validation model performed best under moderate regional temperatures and worse during temperature extremes.
 
@@ -889,7 +959,7 @@ This supports the expectation that electricity demand becomes harder to predict 
 
 ---
 
-# XGBoost Hyperparameter Tuning
+## XGBoost Hyperparameter Tuning
 
 A predefined grid of 72 XGBoost configurations was evaluated using the cleaned 2024 validation dataset.
 
@@ -935,7 +1005,7 @@ This suggests that the general model configuration was relatively stable and tha
 
 ---
 
-# Final Model Training
+## Final Model Training
 
 After selecting the hyperparameters using 2024 validation data, the final model is retrained using all eligible observations from:
 
@@ -965,7 +1035,7 @@ The model is never fit using the 2025 demand targets.
 
 ---
 
-# Final 2025 Test Results
+## Final 2025 Test Results
 
 The final tuned XGBoost model achieved:
 
@@ -989,7 +1059,7 @@ A 3.18% MAPE means that, across retained 2025 observations, the forecast differe
 
 ---
 
-# Final 2025 Worst Prediction
+## Final 2025 Worst Prediction
 
 The largest retained 2025 error occurred at:
 
@@ -1020,7 +1090,7 @@ This preserves the predefined preprocessing rule and avoids changing the dataset
 
 ---
 
-# Final Model Feature Importance
+## Final Model Feature Importance
 
 After retraining on 2020–2024, the final model's strongest features were:
 
@@ -1051,7 +1121,7 @@ Temperature is the next major source of predictive information.
 
 ---
 
-# 2025 Error by Hour
+## 2025 Error by Hour
 
 The model performed best during the morning hours and was generally less accurate around midnight and early morning.
 
@@ -1085,7 +1155,7 @@ This suggests that forecast difficulty varies meaningfully across the daily load
 
 ---
 
-# 2025 Error by Month
+## 2025 Error by Month
 
 Monthly performance also varied:
 
@@ -1112,7 +1182,7 @@ This demonstrates why individual worst-case errors and aggregate metrics should 
 
 ---
 
-# Final Model Comparison
+## Final Model Comparison
 
 Post-QC 2024 validation performance:
 
@@ -1139,9 +1209,9 @@ MAPE: 3.18%
 
 ---
 
-# Evaluation Metrics
+## Evaluation Metrics
 
-## MAE
+### MAE
 
 Mean Absolute Error:
 
@@ -1159,7 +1229,7 @@ MAE = 1,117.60 MW
 
 meaning the retained 2025 predictions differ from actual demand by approximately 1,118 MW on average.
 
-## RMSE
+### RMSE
 
 Root Mean Squared Error gives additional weight to large forecast errors.
 
@@ -1167,7 +1237,7 @@ Root Mean Squared Error gives additional weight to large forecast errors.
 Final RMSE = 1,429.34 MW
 ```
 
-## MAPE
+### MAPE
 
 Mean Absolute Percentage Error:
 
@@ -1183,9 +1253,9 @@ MAPE = 3.18%
 
 ---
 
-# Challenges and Findings
+## Challenges and Findings
 
-## 1. Missing Values Are Not the Only Data-Quality Problem
+### 1. Missing Values Are Not the Only Data-Quality Problem
 
 Initial validation focused on:
 
@@ -1206,7 +1276,7 @@ Electricity demand: 3,621,097 MW
 
 This motivated physical plausibility checks for both weather and demand.
 
-### Finding
+#### Finding
 
 Data validation must answer both:
 
@@ -1222,7 +1292,7 @@ Does the value make sense?
 
 ---
 
-## 2. Valid Individual Values Can Form Invalid Sequences
+### 2. Valid Individual Values Can Form Invalid Sequences
 
 The flatline issue introduced another class of data-quality problem.
 
@@ -1238,7 +1308,7 @@ are individually plausible SPP demand values.
 
 The problem becomes visible only when exactly the same value appears for dozens or hundreds of consecutive hours.
 
-### Finding
+#### Finding
 
 Data quality must be evaluated across both:
 
@@ -1256,7 +1326,7 @@ Range checks alone cannot detect this type of failure.
 
 ---
 
-## 3. Model Errors Became Data-Quality Signals
+### 3. Model Errors Became Data-Quality Signals
 
 Several major pipeline problems were discovered because model predictions behaved unexpectedly.
 
@@ -1266,7 +1336,7 @@ Random Forest exposed an extreme corrupted electricity-demand target.
 
 Final XGBoost error analysis exposed long demand flatlines.
 
-### Finding
+#### Finding
 
 Model diagnostics can serve as an additional layer of data-quality monitoring.
 
@@ -1284,7 +1354,7 @@ rather than automatically being blamed on the algorithm.
 
 ---
 
-## 4. Data Quality Can Propagate Through Lag Features
+### 4. Data Quality Can Propagate Through Lag Features
 
 A bad demand observation does not affect only one target row.
 
@@ -1297,7 +1367,7 @@ demand_lag_168h
 
 one corrupted sequence can reappear later as model input.
 
-### Finding
+#### Finding
 
 Quality metadata must propagate through feature engineering.
 
@@ -1305,7 +1375,7 @@ This is why the project checks target quality as well as the quality of the obse
 
 ---
 
-## 5. Long Gaps Should Not Be Blindly Interpolated
+### 5. Long Gaps Should Not Be Blindly Interpolated
 
 Short isolated gaps can reasonably be estimated.
 
@@ -1313,7 +1383,7 @@ Long gaps are different.
 
 Interpolating across days of missing weather or demand can create artificial patterns that never occurred.
 
-### Finding
+#### Finding
 
 The project uses conservative repair strategies:
 
@@ -1329,7 +1399,7 @@ Long demand flatlines → flag and exclude
 
 ---
 
-## 6. Row-Based Time-Series Operations Can Be Dangerous
+### 6. Row-Based Time-Series Operations Can Be Dangerous
 
 Once timestamps are removed because of missing weather:
 
@@ -1339,13 +1409,13 @@ df.shift(24)
 
 does not necessarily mean 24 hours earlier.
 
-### Finding
+#### Finding
 
 Time-series features should be constructed using the complete timestamp-aware history and joined back by timestamp.
 
 ---
 
-## 7. Forecast-Time Availability Matters
+### 7. Forecast-Time Availability Matters
 
 A feature can be historically valid but unavailable when a real forecast is generated.
 
@@ -1357,7 +1427,7 @@ target-relative rolling windows
 observed future weather
 ```
 
-### Finding
+#### Finding
 
 Predictive power alone is not enough.
 
@@ -1365,7 +1435,7 @@ A production forecasting feature must also be available at forecast time.
 
 ---
 
-## 8. Historical Demand Is the Strongest Predictor
+### 8. Historical Demand Is the Strongest Predictor
 
 The final model places approximately 64% of its feature importance on:
 
@@ -1374,7 +1444,7 @@ demand_lag_24h
 demand_lag_168h
 ```
 
-### Finding
+#### Finding
 
 SPP electricity demand contains strong daily and weekly persistence.
 
@@ -1382,7 +1452,7 @@ Weather improves the model's ability to adjust those historical patterns.
 
 ---
 
-## 9. Temperature Matters More Than Most Other Weather Variables
+### 9. Temperature Matters More Than Most Other Weather Variables
 
 Regional temperature variables consistently rank above:
 
@@ -1394,23 +1464,23 @@ wind speed
 
 with Wichita and Oklahoma temperature particularly important.
 
-### Finding
+#### Finding
 
 Temperature appears to be the most useful environmental signal in the current model.
 
 ---
 
-## 10. Extreme Conditions Are Harder to Forecast
+### 10. Extreme Conditions Are Harder to Forecast
 
 Validation performance was worse during very cold and very hot conditions than during moderate temperatures.
 
-### Finding
+#### Finding
 
 Demand behavior becomes more difficult to estimate during weather extremes, likely because heating and cooling loads introduce stronger nonlinear behavior.
 
 ---
 
-## 11. Average Performance Can Hide Large Errors
+### 11. Average Performance Can Hide Large Errors
 
 The final model achieved:
 
@@ -1424,7 +1494,7 @@ but still had a worst retained error of:
 8,343 MW
 ```
 
-### Finding
+#### Finding
 
 A strong average forecasting metric does not guarantee small errors at every timestamp.
 
@@ -1443,7 +1513,7 @@ peak demand
 
 ---
 
-## 12. Validation and Test Performance Should Be Close, Not Identical
+### 12. Validation and Test Performance Should Be Close, Not Identical
 
 The tuned XGBoost achieved:
 
@@ -1454,23 +1524,23 @@ The tuned XGBoost achieved:
 
 The test result is slightly worse but remains close to validation performance.
 
-### Finding
+#### Finding
 
 This is a healthier result than seeing a dramatic test-performance collapse and suggests reasonable generalization to the later year.
 
 ---
 
-## 13. More Hyperparameter Tuning Was Not Necessarily Better
+### 13. More Hyperparameter Tuning Was Not Necessarily Better
 
 The two strongest XGBoost configurations differed by less than 1 MW in validation MAE.
 
-### Finding
+#### Finding
 
 Once several configurations perform almost identically, continued tuning provides little practical value and increases the chance of fitting model-selection decisions too closely to the validation year.
 
 ---
 
-## 14. Data Cleaning Decisions Must Not Chase Test Performance
+### 14. Data Cleaning Decisions Must Not Chase Test Performance
 
 The final worst prediction occurs inside an 11-hour constant-demand sequence.
 
@@ -1478,25 +1548,25 @@ The predefined automatic flatline threshold is 12 hours.
 
 Lowering the threshold after seeing the final test error could improve reported metrics but would make the preprocessing decision dependent on test performance.
 
-### Finding
+#### Finding
 
 Data-quality rules should be defined generally and applied consistently, even when that means retaining difficult observations.
 
 ---
 
-## 15. Observed Weather Is Not the Same as Forecast Weather
+### 15. Observed Weather Is Not the Same as Forecast Weather
 
 The historical experiment uses weather observations from the target period.
 
 A real day-ahead system would not know the exact future temperature, humidity, or wind speed.
 
-### Finding
+#### Finding
 
 A production implementation should replace observed target-time weather with archived weather forecasts that would actually have been available when each demand forecast was issued.
 
 ---
 
-# Repository Structure
+## Repository Structure
 
 ```text
 .
@@ -1536,21 +1606,21 @@ Large raw and generated datasets are excluded from Git version control.
 
 ---
 
-# Running the Project
+## Running the Project
 
-## Create a Virtual Environment
+### Create a Virtual Environment
 
 ```bash
 python -m venv .venv
 ```
 
-### Windows
+#### Windows
 
 ```bash
 .venv\Scripts\activate
 ```
 
-### macOS / Linux
+#### macOS / Linux
 
 ```bash
 source .venv/bin/activate
@@ -1564,17 +1634,17 @@ pip install -r requirements.txt
 
 ---
 
-# Pipeline Execution
+## Pipeline Execution
 
 Run the pipeline in order.
 
-## 1. Extract SPP Demand
+### 1. Extract SPP Demand
 
 ```bash
 python src/extract_swpp_demand.py
 ```
 
-## 2. Validate Electricity Demand
+### 2. Validate Electricity Demand
 
 ```bash
 python src/validate_electricity.py
@@ -1582,61 +1652,61 @@ python src/validate_electricity.py
 
 This stage performs range validation, interpolation of isolated missing values, flatline detection, and demand-quality labeling.
 
-## 3. Process Weather
+### 3. Process Weather
 
 ```bash
 python src/validate_weather.py
 ```
 
-## 4. Analyze Weather Gaps
+### 4. Analyze Weather Gaps
 
 ```bash
 python src/check_weather_gaps.py
 ```
 
-## 5. Build Modeling Dataset
+### 5. Build Modeling Dataset
 
 ```bash
 python src/build_dataset.py
 ```
 
-## 6. Engineer Features and Apply Demand QC
+### 6. Engineer Features and Apply Demand QC
 
 ```bash
 python src/feature_engineering.py
 ```
 
-## 7. Train Baseline
+### 7. Train Baseline
 
 ```bash
 python src/train_baseline.py
 ```
 
-## 8. Train Linear Regression
+### 8. Train Linear Regression
 
 ```bash
 python src/train_linear_regression.py
 ```
 
-## 9. Train Random Forest
+### 9. Train Random Forest
 
 ```bash
 python src/train_random_forest.py
 ```
 
-## 10. Train XGBoost
+### 10. Train XGBoost
 
 ```bash
 python src/train_xgboost.py
 ```
 
-## 11. Tune XGBoost
+### 11. Tune XGBoost
 
 ```bash
 python src/tune_xgboost.py
 ```
 
-## 12. Run Final 2025 Evaluation
+### 12. Run Final 2025 Evaluation
 
 ```bash
 python src/test_final_model.py
@@ -1644,9 +1714,9 @@ python src/test_final_model.py
 
 ---
 
-# Technology Stack
+## Technology Stack
 
-## Data Engineering
+### Data Engineering
 
 - Python
 - Pandas
@@ -1661,7 +1731,7 @@ python src/test_final_model.py
 - Time-series feature engineering
 - Quality-flag propagation
 
-## Machine Learning
+### Machine Learning
 
 - scikit-learn
 - XGBoost
@@ -1671,7 +1741,7 @@ python src/test_final_model.py
 - Gradient-boosted decision trees
 - Hyperparameter tuning
 
-## Power and Energy
+### Power and Energy
 
 - Electricity-demand forecasting
 - Load persistence
@@ -1682,9 +1752,9 @@ python src/test_final_model.py
 
 ---
 
-# Current Project Results
+## Current Project Results
 
-The final selected model is:
+The final selected model in the XGBoost workflow is:
 
 ```text
 Tuned XGBoost
@@ -1722,9 +1792,9 @@ can provide accurate hourly SPP demand estimates while also showing that **data 
 
 ---
 
-# Future Improvements
+## Future Improvements
 
-## Data Engineering
+### Data Engineering
 
 The current pipeline is local and file-based.
 
@@ -1764,7 +1834,7 @@ Potential improvements include:
 - Automated retraining
 - Forecast monitoring
 
-## Forecasting
+### Forecasting
 
 Potential modeling improvements include:
 
@@ -1784,7 +1854,7 @@ Potential modeling improvements include:
 
 ---
 
-# Key Takeaway
+## Key Takeaway
 
 The most important lesson from this project was not simply that XGBoost produced the lowest forecasting error.
 
@@ -1835,3 +1905,176 @@ while achieving a final 2025 MAPE of:
 ```
 
 on the retained eligible test observations.
+
+</details>
+
+<details>
+<summary><strong>One-Hour Electricity Demand Forecast with a Neural Network</strong></summary>
+
+### Table of Contents
+
+- [Neural Network Implementation](#neural-network-implementation)
+- [Neural Network Data Preparation](#neural-network-data-preparation)
+  - [Input Features and Forecast Timing](#input-features-and-forecast-timing)
+  - [Chronological Splits and Scaling](#chronological-splits-and-scaling)
+- [Architecture and Training](#architecture-and-training)
+  - [Learning-Rate Tuning](#learning-rate-tuning)
+  - [Experiment Design and 2024 Validation](#experiment-design-and-2024-validation)
+  - [Convergence and Gradient Analysis](#convergence-and-gradient-analysis)
+- [Neural Network 2025 Test Results](#neural-network-2025-test-results)
+  - [Forecast Diagnostics](#forecast-diagnostics)
+- [Run the Neural Network](#run-the-neural-network)
+  - [Generated Outputs](#generated-outputs)
+- [Limitations and Follow-Up](#limitations-and-follow-up)
+
+## Neural Network Implementation
+
+The [PyTorch implementation](src/neural_network/) forecasts Southwest Power Pool electricity demand in MW for the next hour. For each target hour `t`, the model uses historical demand and weather available through `t−1`, plus calendar information for `t`. Each forecast assumes the latest hourly observations have arrived before it is issued.
+
+```text
+Quality-filtered SPP demand and regional weather
+    → Timestamp-aligned features for the target hour
+    → Chronological train, validation, and test splits
+    → Training-only feature and target standardization
+    → PyTorch multilayer perceptron
+    → One hourly demand forecast in MW
+```
+
+## Neural Network Data Preparation
+
+The model starts from the same [engineered feature dataset](data/processed/feature_dataset.csv) as the 24-hour workflow. That dataset combines EIA hourly SPP demand with NOAA hourly weather and inherits the upstream demand-quality rules, including flatline filtering and lag-quality propagation. See [Data Sources](#data-sources) and [Timestamp-Aware Demand Engineering](#timestamp-aware-demand-engineering) in the 24-hour section for the shared pipeline.
+
+[The neural network loader](src/neural_network/data.py) parses timestamps as UTC, sorts the observations, and rejects duplicate timestamps. For each target hour, it joins the weather record from exactly one hour earlier by timestamp. Joining by timestamp prevents a gap in the filtered data from turning the previous retained row into the previous clock hour. Rows with incomplete inputs after this join are dropped.
+
+### Input Features and Forecast Timing
+
+| Feature group | Count | Values used for target hour `t` |
+| --- | ---: | --- |
+| Calendar | 4 | UTC hour, day of week, month, and weekend indicator at `t` |
+| Demand lags | 3 | Demand at `t−1`, `t−24`, and `t−168` hours |
+| Rolling demand means | 2 | Means of the preceding 24 and 168 hours, both ending at `t−1` |
+| Regional weather | 20 | Temperature, dew point, relative humidity, and wind speed at `t−1` for Kansas City, Wichita, Oklahoma City, Omaha, and Fargo |
+| **Total** | **29** | |
+
+The one-hour lead makes the latest demand observation and trailing demand averages usable. Those same target-relative inputs would require future demand observations for later hours of a forecast issued once for all 24 hours.
+
+### Chronological Splits and Scaling
+
+| Split | UTC years | Retained rows | Used for |
+| --- | --- | ---: | --- |
+| Training | 2020–2023 | 34,479 | Fitting scalers and network weights |
+| Validation | 2024 | 7,910 | Learning-rate tuning, checkpoint selection, and architecture selection |
+| Test | 2025 | 6,980 | Final evaluation of the selected configuration |
+
+The loader fits one `StandardScaler` on the 29 training features and another on the training demand target. Validation and test use the training means and standard deviations. Only training batches are shuffled, with seeded batch ordering. Validation and test loaders preserve row order so predictions align with timestamps. The 2025 evaluation uses the shared cleaned feature dataset, whose upstream flatline rule was developed after inspecting an earlier 2025 XGBoost evaluation. Neural network tuning and selection use 2024.
+
+## Architecture and Training
+
+The [multilayer perceptron](src/neural_network/model.py) is a feed-forward regression model. Each hidden layer applies a fully connected transformation followed by ReLU, sigmoid, or tanh. The output layer is linear and returns one standardized demand estimate for each input row. All linear layers use Xavier uniform initialization and zero biases.
+
+```text
+Selected architecture
+29 inputs → 32 ReLU units → 32 ReLU units → 32 ReLU units → 1 linear output
+```
+
+The [training loop](src/neural_network/train.py) minimizes mean squared error on standardized demand using batches of 256. It records sample-weighted train and validation loss at each epoch and averages the Frobenius norm of each linear layer's weight gradients across training batches. The full runs train for 100 epochs and restore the weights from the epoch with the lowest validation loss. Validation and inference run with gradient calculations disabled. The runner uses CUDA when available, then Apple Metal (MPS), then CPU.
+
+### Learning-Rate Tuning
+
+The [experiment runner](src/neural_network/experiments.py) compares three rates per optimizer using the same reference network (three 64-unit ReLU layers), seed 42, and 20 epochs per trial. It selects each optimizer's rate by the lowest standardized validation MSE reached during that trial.
+
+| Optimizer | Rates tested | Selected rate | Best validation MSE |
+| --- | --- | ---: | ---: |
+| Adam | 0.0001, 0.001, 0.003 | 0.003 | 0.007702 |
+| Plain SGD | 0.001, 0.01, 0.03 | 0.03 | 0.017587 |
+| SGD with momentum 0.9 | 0.001, 0.005, 0.01 | 0.01 | 0.013757 |
+
+### Experiment Design and 2024 Validation
+
+Nine configurations run with seeds 42, 123, and 2026 for 27 full training runs. The architecture comparison varies depth or width while holding ReLU and Adam fixed. The activation and optimizer comparisons each use the reference layer sizes. The table reports RMSE in MW as mean ± sample standard deviation across the three seeds.
+
+| Configuration | Hidden units | Activation | Optimizer | Parameters | Validation RMSE (MW) |
+| --- | --- | --- | --- | ---: | ---: |
+| **Narrow** | 32 × 3 | ReLU | Adam | 3,105 | **397.33 ± 26.33** |
+| Deep | 64 × 5 | ReLU | Adam | 18,625 | 398.47 ± 8.33 |
+| Reference | 64 × 3 | ReLU | Adam | 10,305 | 398.48 ± 21.27 |
+| Wide | 128 × 3 | ReLU | Adam | 36,993 | 403.78 ± 13.63 |
+| Shallow | 64 × 1 | ReLU | Adam | 1,985 | 403.86 ± 18.44 |
+| Sigmoid | 64 × 3 | Sigmoid | Adam | 10,305 | 409.31 ± 17.61 |
+| Tanh | 64 × 3 | Tanh | Adam | 10,305 | 414.84 ± 20.51 |
+| Momentum | 64 × 3 | ReLU | SGD with momentum | 10,305 | 575.60 ± 11.82 |
+| Plain SGD | 64 × 3 | ReLU | SGD | 10,305 | 642.70 ± 27.80 |
+
+On those same 2024 rows, one-hour persistence had **1,097.29 MW RMSE** and the 24-hour seasonal naive baseline had **2,012.70 MW RMSE**. The narrow model advanced to testing because it had the lowest mean validation RMSE. Its advantage over the reference and deep networks was about 1 MW, while its run-to-run standard deviation was 26 MW. It achieved similar validation accuracy with about 70% fewer parameters than the reference.
+
+### Convergence and Gradient Analysis
+
+The optimizer comparison favored Adam at the tested learning rates and epoch budget. With Adam held constant, ReLU had the lowest mean validation RMSE among the three reference-size activation variants.
+
+During the first 10 epochs, the sigmoid network's mean weight-gradient norm was 0.038 in the first hidden layer and 0.180 in the output layer. ReLU's corresponding norms were 0.068 and 0.074. These measurements show that early-layer gradients were smaller relative to the output layer in the sigmoid runs. The saved histories support comparisons of loss convergence and gradient magnitude over the full training schedule.
+
+## Neural Network 2025 Test Results
+
+[Evaluation](src/neural_network/evaluate.py) converts predictions and targets back to MW before computing MAE, MSE, RMSE, and R². MAE measures the average absolute miss. RMSE gives larger misses more weight. R² measures how much demand variance the forecasts explain relative to predicting the mean.
+
+The runner evaluates the three selected validation checkpoints on 2025 without refitting on 2024. Both baselines use the same 6,980 observations as the MLP. Persistence uses demand one hour before the target. Seasonal naive uses demand at the same UTC hour on the previous day.
+
+| Model | MAE (MW) | RMSE (MW) | R² |
+| --- | ---: | ---: | ---: |
+| Narrow MLP, mean ± sample SD | **287.87 ± 15.06** | **412.08 ± 17.47** | **0.99474 ± 0.00045** |
+| One-hour persistence | 820.81 | 1,049.58 | 0.96591 |
+| 24-hour seasonal naive | 1,431.23 | 1,900.74 | 0.88821 |
+
+| Narrow MLP seed | MAE (MW) | RMSE (MW) | R² |
+| --- | ---: | ---: | ---: |
+| 42 | 302.48 | 407.00 | 0.99487 |
+| 123 | 288.72 | 431.52 | 0.99424 |
+| 2026 | 272.40 | 397.72 | 0.99511 |
+
+Mean test RMSE was about **61% lower** than one-hour persistence. The 24-hour workflow answers a different forecasting question and uses different weather inputs and a different final training window. The baselines in this table provide the direct comparison for the one-hour model.
+
+### Forecast Diagnostics
+
+The diagnostic figures use seed 42 for a consistent representative forecast. The first-week plot puts actual demand, the neural network forecast, and persistence on the same timeline, with gaps shown for missing observations. The prediction scatter shows deviations from the actual-versus-predicted diagonal. The residual histogram uses actual minus predicted demand, so positive values indicate underprediction.
+
+Across the seed-42 test predictions, the mean residual was **+224 MW**. The largest absolute miss was a **5,290 MW underprediction** on **September 15, 2025 at 02:00 UTC**, when actual demand was 43,804 MW and the model predicted about 38,514 MW. The saved predictions allow that interval to be inspected alongside persistence and the 24-hour seasonal baseline. The optional hourly and monthly diagnostics group errors in Central Time and are generated independently of the main experiment figures.
+
+## Run the Neural Network
+
+From the repository root, activate the virtual environment and make sure `data/processed/feature_dataset.csv` is available.
+
+```bash
+python -m pip install torch pandas numpy scikit-learn matplotlib
+python -m src.neural_network.data
+python -m src.neural_network.experiments
+python -m src.neural_network.visualize
+```
+
+The data command prints split sizes and tensor shapes. The experiment command trains and evaluates the models. The visualization command reads the saved artifacts and can be rerun after training.
+
+For separate exploratory error charts by hour and month, run:
+
+```bash
+python -m src.neural_network.error_analysis
+```
+
+### Generated Outputs
+
+| Location | Contents |
+| --- | --- |
+| `results/learning_rate_tuning.csv` | Candidate rates and the best validation loss for each trial |
+| `results/experiment_results.csv`, `results/experiment_summary.csv` | Per-seed metrics and configuration summaries |
+| `results/runs/<configuration>/<seed>/` | Checkpoint and epoch history, plus timestamped test predictions for the selected configuration |
+| `results/validation_baselines.csv`, `results/test_baselines.csv` | Persistence and seasonal naive metrics for each evaluation split |
+| `results/test_results.csv`, `results/test_summary.csv` | Per-seed 2025 metrics and their aggregate |
+| `results/figures/` | PNG and PDF comparisons of architecture, optimization, gradients, and held-out forecasts |
+| `results/error_analysis/` | Optional `error_by_hour.png` and `error_by_month.png`, PDF copies, and grouped CSVs for the 2025 Central Time portion of the test set |
+
+## Limitations and Follow-Up
+
+- The forecast assumes the previous hour's demand and weather are ready at issue time. An operational evaluation would need to model reporting delays for both sources.
+- Reported metrics cover observations that pass demand quality checks and have complete inputs. Long gaps and hours with missing inputs are outside that evaluation.
+- The experiment uses one validation year and one final evaluation year. The three seeds quantify variation within those splits. Rolling-origin evaluation across additional years would measure sensitivity to season and year.
+- The network produces a point forecast. Prediction intervals and peak-demand-specific evaluation would add information about uncertainty and the operational impact of large misses.
+
+</details>
